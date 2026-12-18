@@ -49,4 +49,4 @@ TrackerStatus tracker_table_announce(TrackerTable *table,
 
 bool tracker_table_get(TrackerTable *table, const char *name, FileEntry *out_snapshot);
 
-#endif /* TRACKER_H */
+#endif

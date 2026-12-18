@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* По ТЗ разрешены только буквы, цифры, '.', '_', '-' без ведущей точки и '/' */
 bool is_valid_filename(const char *name) {
     if (name == NULL || name[0] == '\0' || name[0] == '.') {
         return false;

@@ -27,7 +27,7 @@ static int install_stop_handlers(void) {
     if (sigemptyset(&sa.sa_mask) != 0) {
         return -1;
     }
-    /* No SA_RESTART so blocking syscalls wake up promptly on SIGINT/SIGTERM. */
+    /* Без SA_RESTART, чтобы poll/read сразу просыпались по сигналу остановки */
     if (sigaction(SIGINT, &sa, NULL) != 0) {
         return -1;
     }
@@ -106,6 +106,7 @@ TrackerStatus tracker_table_announce(TrackerTable *table,
     return TRACKER_OK;
 }
 
+/* Копируем запись под мьютексом, чтобы отправка по сети не блокировала других клиентов */
 bool tracker_table_get(TrackerTable *table, const char *name, FileEntry *out_snapshot) {
     pthread_mutex_lock(&table->mu);
 
@@ -121,7 +122,6 @@ bool tracker_table_get(TrackerTable *table, const char *name, FileEntry *out_sna
     return false;
 }
 
-/* Splits a line in-place by ASCII spaces. Returns number of tokens, or -1 if > max_tokens. */
 static int split_tokens(char *line, char **tokens, int max_tokens) {
     int count = 0;
     char *p = line;
@@ -245,14 +245,14 @@ static void *client_worker(void *arg) {
     while (!g_stop) {
         int rc = net_reader_read_line(&reader, line, sizeof(line));
         if (rc == 0) {
-            break; /* Clean client disconnect. */
+            break;
         }
         if (rc == -2) {
             (void)net_write_fmt(fd, "ERR line_too_long\n");
             break;
         }
         if (rc < 0) {
-            break; /* Timeout or I/O error. */
+            break;
         }
 
         char *tokens[6];
@@ -278,7 +278,7 @@ static void *client_worker(void *arg) {
         }
     }
 
-    /* Close socket under slots_mu so shutdown path never touches a closed fd. */
+    /* Закрываем сокет под slots_mu, чтобы при остановке сервера не вызвать shutdown на чужом fd */
     pthread_mutex_lock(&srv->slots_mu);
     if (slot->fd >= 0) {
         close(slot->fd);

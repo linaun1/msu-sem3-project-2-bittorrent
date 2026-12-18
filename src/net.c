@@ -97,8 +97,8 @@ int net_connect_tcp(const char *ip, uint16_t port, int timeout_sec) {
         return fd;
     }
 
+    /* Если connect прерван сигналом, соединение продолжается в фоне — дожидаемся через poll */
     if (errno == EINTR) {
-        /* Interrupted connect continues asynchronously; wait via poll(). */
         struct pollfd pfd;
         pfd.fd = fd;
         pfd.events = POLLOUT;
@@ -189,6 +189,7 @@ static ssize_t net_reader_fill(NetReader *r) {
     }
 }
 
+/* Возвращает: 1 - строка прочитана, 0 - чистый EOF, -2 - строка слишком длинная, -1 - ошибка */
 int net_reader_read_line(NetReader *r, char *out, size_t max_len) {
     if (r == NULL || out == NULL || max_len < 2) {
         return -1;
@@ -216,7 +217,6 @@ int net_reader_read_line(NetReader *r, char *out, size_t max_len) {
             return -1;
         }
         if (n == 0) {
-            /* Clean EOF if no partial line was buffered; error otherwise. */
             return (out_len == 0) ? 0 : -1;
         }
     }
@@ -230,7 +230,7 @@ int net_reader_read_exact(NetReader *r, void *out, size_t n) {
     uint8_t *dst = (uint8_t *)out;
     size_t total = 0;
 
-    /* First drain bytes already buffered in NetReader. */
+    /* Сначала забираем хвост, уже попавший в буфер при чтении заголовка */
     if (r->pos < r->len) {
         size_t avail = r->len - r->pos;
         size_t take = (avail < n) ? avail : n;
