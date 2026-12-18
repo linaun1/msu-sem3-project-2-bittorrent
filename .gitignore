@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+tracker
+peer
+*.o
+*.d
+
+# Temporary and runtime files
+*.part
+*.part.map
+*.meta
+*.log
+tmp_test*/
+
+# Local specification PDF
+*.pdf
+
+# Editor / OS junk
+.DS_Store
+*.swp
+*~
