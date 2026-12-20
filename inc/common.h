@@ -19,6 +19,7 @@ bool is_valid_filename(const char *name);
 bool is_valid_hash(const char *hash);
 bool parse_uint64(const char *str, uint64_t *out);
 bool parse_port(const char *str, uint16_t *out, bool allow_zero);
+int split_tokens(char *line, char **tokens, int max_tokens);
 void log_msg(const char *tag, const char *fmt, ...);
 
 #endif

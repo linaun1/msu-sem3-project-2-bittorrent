@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* По ТЗ разрешены только буквы, цифры, '.', '_', '-' без ведущей точки и '/' */
+// В имени файла разрешены только буквы, цифры, '.', '_', '-' без ведущей точки и '/'
 bool is_valid_filename(const char *name) {
     if (name == NULL || name[0] == '\0' || name[0] == '.') {
         return false;
@@ -18,10 +18,7 @@ bool is_valid_filename(const char *name) {
             return false;
         }
         unsigned char c = *p;
-        bool ok = (c >= 'a' && c <= 'z') ||
-                  (c >= 'A' && c <= 'Z') ||
-                  (c >= '0' && c <= '9') ||
-                  c == '.' || c == '_' || c == '-';
+        bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
         if (!ok) {
             return false;
         }
@@ -40,9 +37,7 @@ bool is_valid_hash(const char *hash) {
             return false;
         }
         unsigned char c = *p;
-        bool ok = (c >= '0' && c <= '9') ||
-                  (c >= 'a' && c <= 'z') ||
-                  (c >= 'A' && c <= 'Z');
+        bool ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
         if (!ok) {
             return false;
         }
@@ -76,6 +71,31 @@ bool parse_port(const char *str, uint16_t *out, bool allow_zero) {
     }
     *out = (uint16_t)val;
     return true;
+}
+
+int split_tokens(char *line, char **tokens, int max_tokens) {
+    int count = 0;
+    char *p = line;
+
+    while (*p != '\0') {
+        while (*p == ' ') {
+            ++p;
+        }
+        if (*p == '\0') {
+            break;
+        }
+        if (count >= max_tokens) {
+            return -1;
+        }
+        tokens[count++] = p;
+        while (*p != '\0' && *p != ' ') {
+            ++p;
+        }
+        if (*p == ' ') {
+            *p++ = '\0';
+        }
+    }
+    return count;
 }
 
 void log_msg(const char *tag, const char *fmt, ...) {

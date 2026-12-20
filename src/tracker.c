@@ -122,31 +122,6 @@ bool tracker_table_get(TrackerTable *table, const char *name, FileEntry *out_sna
     return false;
 }
 
-static int split_tokens(char *line, char **tokens, int max_tokens) {
-    int count = 0;
-    char *p = line;
-
-    while (*p != '\0') {
-        while (*p == ' ') {
-            ++p;
-        }
-        if (*p == '\0') {
-            break;
-        }
-        if (count >= max_tokens) {
-            return -1;
-        }
-        tokens[count++] = p;
-        while (*p != '\0' && *p != ' ') {
-            ++p;
-        }
-        if (*p == ' ') {
-            *p++ = '\0';
-        }
-    }
-    return count;
-}
-
 typedef struct TrackerServer TrackerServer;
 
 typedef struct {
